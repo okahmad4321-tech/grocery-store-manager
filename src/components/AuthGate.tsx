@@ -1,12 +1,32 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, HardDrive, Lock, ShieldAlert, ShieldCheck, Unlock } from 'lucide-react';
+import {
+  AlertTriangle,
+  Eye,
+  EyeOff,
+  HardDrive,
+  Lock,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  Unlock,
+  X,
+} from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { validateStrongPassword, validateUsername } from '../domain/security';
 import { SidebarBrandLogo } from './Illustrations';
 
+const RESET_CONFIRM_PHRASE = 'DELETE MY LOCAL DATA';
+
 export function AuthGate() {
-  const { gateState, initError, createWorkspace, unlockWorkspace, settings, toggleTheme } =
-    useStore();
+  const {
+    gateState,
+    initError,
+    createWorkspace,
+    unlockWorkspace,
+    resetLockedWorkspace,
+    settings,
+    toggleTheme,
+  } = useStore();
 
   const isSetup = gateState === 'setup';
   const [username, setUsername] = useState('');
@@ -15,6 +35,12 @@ export function AuthGate() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetAcknowledge, setResetAcknowledge] = useState(false);
+  const [resetPhrase, setResetPhrase] = useState('');
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
 
   if (gateState === 'initializing') {
     return (
@@ -91,6 +117,43 @@ export function AuthGate() {
       setError(err instanceof Error ? err.message : 'Unable to access local workspace.');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const openResetModal = () => {
+    setResetAcknowledge(false);
+    setResetPhrase('');
+    setResetError(null);
+    setResetModalOpen(true);
+  };
+
+  const handleConfirmForgotReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+
+    if (!resetAcknowledge) {
+      setResetError('Please confirm that you understand all local workspace data will be permanently deleted.');
+      return;
+    }
+    if (resetPhrase.trim() !== RESET_CONFIRM_PHRASE) {
+      setResetError(`Please type "${RESET_CONFIRM_PHRASE}" exactly to confirm.`);
+      return;
+    }
+
+    setResetBusy(true);
+    try {
+      await resetLockedWorkspace();
+      setResetModalOpen(false);
+      setResetAcknowledge(false);
+      setResetPhrase('');
+      setUsername('');
+      setPassword('');
+      setConfirmPassword('');
+      setError(null);
+    } catch (err) {
+      setResetError(err instanceof Error ? err.message : 'Failed to reset local workspace.');
+    } finally {
+      setResetBusy(false);
     }
   };
 
@@ -291,6 +354,18 @@ export function AuthGate() {
                 ? 'Create Local Workspace'
                 : 'Unlock Workspace'}
             </button>
+
+            {!isSetup && (
+              <div className="text-center pt-1">
+                <button
+                  type="button"
+                  onClick={openResetModal}
+                  className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                >
+                  Forgot Password? Reset Workspace
+                </button>
+              </div>
+            )}
           </form>
 
           <p className="text-[11px] mt-5 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
@@ -298,6 +373,110 @@ export function AuthGate() {
           </p>
         </div>
       </div>
+
+      {resetModalOpen && !isSetup && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="forgot-reset-title"
+        >
+          <div className="surface-card rounded-3xl max-w-md w-full p-6 sm:p-7">
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 id="forgot-reset-title" className="text-lg font-bold">
+                    Reset Workspace?
+                  </h2>
+                  <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    Permanent Factory Reset
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetModalOpen(false)}
+                aria-label="Close reset dialog"
+                className="p-1.5 rounded-xl hover:bg-slate-500/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/20 text-xs text-red-700 dark:text-red-300 space-y-2 mb-4">
+              <p className="font-bold">Permanent Data-Loss Warning</p>
+              <p>
+                Because your workspace is stored locally with no server password reset, resetting it will permanently delete all local workspace data in this browser—including all products, categories, sales, images, stock movements, and settings.
+              </p>
+              <p>This action cannot be undone and old data cannot be recovered. Afterward, you can create a new username and password.</p>
+            </div>
+
+            <form onSubmit={handleConfirmForgotReset} className="space-y-3.5">
+              <label className="flex items-start gap-2.5 text-xs cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={resetAcknowledge}
+                  onChange={(e) => setResetAcknowledge(e.target.checked)}
+                  className="mt-0.5 rounded"
+                />
+                <span>
+                  I understand all local products, sales, images, and records will be permanently deleted.
+                </span>
+              </label>
+
+              <div>
+                <label className="block text-xs font-semibold mb-1" htmlFor="forgot-reset-phrase">
+                  Type <span className="font-mono text-red-600">{RESET_CONFIRM_PHRASE}</span>
+                </label>
+                <input
+                  id="forgot-reset-phrase"
+                  type="text"
+                  value={resetPhrase}
+                  onChange={(e) => setResetPhrase(e.target.value)}
+                  placeholder={RESET_CONFIRM_PHRASE}
+                  className="w-full px-3.5 py-2 rounded-xl text-sm border font-mono"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                  required
+                />
+              </div>
+
+              {resetError && (
+                <div role="alert" className="text-xs text-red-600 font-medium">
+                  {resetError}
+                </div>
+              )}
+
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setResetModalOpen(false)}
+                  className="btn-interactive flex-1 py-2.5 rounded-xl text-sm font-semibold border cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetBusy}
+                  className="btn-interactive flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  {resetBusy ? 'Resetting…' : 'Reset Workspace'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

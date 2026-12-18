@@ -251,4 +251,42 @@ describe('IndexedDBRepository', () => {
     expect(await repo.listProducts(ws.id)).toHaveLength(0);
     expect(await repo.listCategories(ws.id)).toHaveLength(0);
   });
+
+  it('resets a locked workspace via resetLockedWorkspace, wiping products, sales, images, and records', async () => {
+    const repo = createTestRepo();
+    await repo.initialize();
+    const ws = await repo.createWorkspace('forgot_owner', 'OldSecret#2026');
+    const cat = await repo.createCategory(ws.id, 'Food');
+    const imgBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+    const prod = await repo.createProduct(
+      ws.id,
+      {
+        name: 'Sugar',
+        categoryId: cat.id,
+        costPriceMinor: 14000,
+        sellingPriceMinor: 18000,
+        stockQuantity: 20,
+        unit: 'KG',
+        lowStockThreshold: 5,
+        isActive: true,
+      },
+      new Blob([imgBytes], { type: 'image/png' })
+    );
+
+    await repo.checkoutAtomic(ws.id, { items: [{ productId: prod.id, quantity: 2 }] });
+
+    await repo.resetLockedWorkspace(ws.id);
+
+    expect(await repo.getActiveWorkspace()).toBeNull();
+    expect(await repo.listCategories(ws.id)).toHaveLength(0);
+    expect(await repo.listProducts(ws.id)).toHaveLength(0);
+    expect(await repo.listSales(ws.id)).toHaveLength(0);
+    expect(await repo.listSaleItems(ws.id)).toHaveLength(0);
+    expect(await repo.listStockMovements(ws.id)).toHaveLength(0);
+    expect(await repo.getProductImage(ws.id, prod.imageId!)).toBeNull();
+
+    // Can create a completely new workspace with new credentials afterwards
+    const newWs = await repo.createWorkspace('brand_new_owner', 'NewSecret#2026');
+    expect(newWs.username).toBe('brand_new_owner');
+  });
 });

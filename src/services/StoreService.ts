@@ -148,4 +148,8 @@ export class StoreService {
   factoryReset(workspaceId: string, username: string, password: string): Promise<void> {
     return this.repo.factoryReset(workspaceId, username, password);
   }
+
+  resetLockedWorkspace(workspaceId: string): Promise<void> {
+    return this.repo.resetLockedWorkspace(workspaceId);
+  }
 }

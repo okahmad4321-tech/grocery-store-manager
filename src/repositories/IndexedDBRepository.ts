@@ -1072,24 +1072,7 @@ export class IndexedDBRepository implements StorageRepository {
     };
   }
 
-  async factoryReset(workspaceId: string, username: string, password: string): Promise<void> {
-    const workspace = await this.db.workspaces.get(workspaceId);
-    if (!workspace) {
-      throw new StorageError('NOT_FOUND', 'Workspace not found.');
-    }
-    if (workspace.username.toLowerCase() !== username.trim().toLowerCase()) {
-      throw new StorageError('AUTH', 'Workspace username does not match.');
-    }
-    const valid = await verifyPasswordHash(
-      password,
-      workspace.passwordHash,
-      workspace.salt,
-      workspace.kdfIterations
-    );
-    if (!valid) {
-      throw new StorageError('AUTH', 'Incorrect workspace password.');
-    }
-
+  private async clearWorkspaceStores(workspaceId: string): Promise<void> {
     try {
       await this.db.transaction(
         'rw',
@@ -1119,6 +1102,35 @@ export class IndexedDBRepository implements StorageRepository {
     } catch (err) {
       wrapDexieError(err, 'Failed to reset local workspace data.');
     }
+  }
+
+  async factoryReset(workspaceId: string, username: string, password: string): Promise<void> {
+    const workspace = await this.db.workspaces.get(workspaceId);
+    if (!workspace) {
+      throw new StorageError('NOT_FOUND', 'Workspace not found.');
+    }
+    if (workspace.username.toLowerCase() !== username.trim().toLowerCase()) {
+      throw new StorageError('AUTH', 'Workspace username does not match.');
+    }
+    const valid = await verifyPasswordHash(
+      password,
+      workspace.passwordHash,
+      workspace.salt,
+      workspace.kdfIterations
+    );
+    if (!valid) {
+      throw new StorageError('AUTH', 'Incorrect workspace password.');
+    }
+
+    await this.clearWorkspaceStores(workspaceId);
+  }
+
+  async resetLockedWorkspace(workspaceId: string): Promise<void> {
+    const workspace = await this.db.workspaces.get(workspaceId);
+    if (!workspace) {
+      throw new StorageError('NOT_FOUND', 'Workspace not found.');
+    }
+    await this.clearWorkspaceStores(workspaceId);
   }
 }
 

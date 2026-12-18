@@ -72,6 +72,7 @@ interface StoreContextValue {
   restoreBackup: (data: BackupDataBundle, mode: RestoreMode) => Promise<void>;
   getStorageUsage: () => Promise<StorageUsageInfo>;
   factoryReset: (username: string, password: string) => Promise<void>;
+  resetLockedWorkspace: () => Promise<void>;
 }
 
 const DEFAULT_SETTINGS: WorkspaceSettings = {
@@ -369,9 +370,7 @@ export function StoreProvider({
     return service.getStorageUsage(ws.id);
   };
 
-  const factoryReset = async (username: string, password: string) => {
-    const ws = requireWorkspace();
-    await service.factoryReset(ws.id, username, password);
+  const resetLocalStateToSetup = useCallback(() => {
     clearImageCache();
     setWorkspace(null);
     setExistingWorkspaceMeta(null);
@@ -382,6 +381,21 @@ export function StoreProvider({
     setStockMovements([]);
     setSettings(DEFAULT_SETTINGS);
     setGateState('setup');
+  }, [clearImageCache]);
+
+  const factoryReset = async (username: string, password: string) => {
+    const ws = requireWorkspace();
+    await service.factoryReset(ws.id, username, password);
+    resetLocalStateToSetup();
+  };
+
+  const resetLockedWorkspace = async () => {
+    const target = workspace ?? existingWorkspaceMeta;
+    if (!target) {
+      throw new Error('No local workspace found to reset.');
+    }
+    await service.resetLockedWorkspace(target.id);
+    resetLocalStateToSetup();
   };
 
   return (
@@ -419,6 +433,7 @@ export function StoreProvider({
         restoreBackup,
         getStorageUsage,
         factoryReset,
+        resetLockedWorkspace,
       }}
     >
       {children}

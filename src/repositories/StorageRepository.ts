@@ -83,6 +83,7 @@ export interface StorageRepository {
   ): Promise<void>;
   getStorageUsage(workspaceId: string): Promise<StorageUsageInfo>;
   factoryReset(workspaceId: string, username: string, password: string): Promise<void>;
+  resetLockedWorkspace(workspaceId: string): Promise<void>;
 }
 
 /**
