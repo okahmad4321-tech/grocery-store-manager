@@ -8,6 +8,7 @@ import {
   Menu,
   Moon,
   Package,
+  ReceiptText,
   RefreshCw,
   Search,
   Settings,
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { to: '/sales', label: 'Sales', icon: ShoppingCart },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/reports', label: 'Reports', icon: FileText },
+  { to: '/receipt-settings', label: 'Receipt Settings', icon: ReceiptText },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 

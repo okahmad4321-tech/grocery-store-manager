@@ -16,6 +16,7 @@ import type {
   WorkspaceSettings,
 } from '../domain/types';
 import type { StorageRepository } from '../repositories/StorageRepository';
+import { parseReceiptSettings, type ReceiptSettings } from '../domain/receipt';
 
 export interface WorkspaceSnapshot {
   categories: CategoryRecord[];
@@ -24,6 +25,7 @@ export interface WorkspaceSnapshot {
   saleItems: SaleItemRecord[];
   stockMovements: StockMovementRecord[];
   settings: WorkspaceSettings;
+  receiptSettings: ReceiptSettings;
 }
 
 export function parseWorkspaceSettings(records: AppSettingRecord[]): WorkspaceSettings {
@@ -71,13 +73,15 @@ export class StoreService {
         this.repo.listSettings(workspaceId),
       ]);
 
+    const settings = parseWorkspaceSettings(settingRecords);
     return {
       categories,
       products,
       sales,
       saleItems,
       stockMovements,
-      settings: parseWorkspaceSettings(settingRecords),
+      settings,
+      receiptSettings: parseReceiptSettings(settingRecords, settings.storeName),
     };
   }
 

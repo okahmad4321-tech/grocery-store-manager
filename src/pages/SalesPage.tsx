@@ -13,6 +13,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { formatMoney, parseMajorToMinor } from '../domain/money';
 import type { CheckoutResult } from '../domain/types';
+import { ReceiptModal } from '../components/ReceiptModal';
 
 export function SalesPage() {
   const { products, imageUrls, settings, globalSearch, checkout } = useStore();
@@ -24,6 +25,7 @@ export function SalesPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [lastCompleted, setLastCompleted] = useState<CheckoutResult | null>(null);
+  const [receiptOpen, setReceiptOpen] = useState(false);
 
   const query = (localSearch || globalSearch).trim().toLowerCase();
 
@@ -81,6 +83,7 @@ export function SalesPage() {
   const adjustQty = (productId: string, maxStock: number, delta: number) => {
     setError(null);
     setLastCompleted(null);
+    setReceiptOpen(false);
     setQuantities((prev) => {
       const current = prev[productId] ?? 0;
       const next = Math.max(0, Math.min(maxStock, current + delta));
@@ -115,6 +118,7 @@ export function SalesPage() {
         note: noteInput.trim() || undefined,
       });
       setLastCompleted(result);
+      setReceiptOpen(true);
       setQuantities({});
       setDiscountInput('');
       setNoteInput('');
@@ -154,6 +158,17 @@ export function SalesPage() {
               borderColor: 'var(--border-subtle)',
             }}
           />
+          <Link
+            to="/receipt-settings"
+            className="btn-interactive px-4 py-2.5 rounded-xl text-xs font-semibold border inline-flex items-center gap-2"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            <ReceiptText className="w-4 h-4 text-indigo-500" />
+            Configure Receipt
+          </Link>
           <button
             type="button"
             disabled={busy || cartItems.length === 0}
@@ -388,7 +403,7 @@ export function SalesPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => setReceiptOpen(true)}
                   className="btn-interactive mt-2 px-4 py-2 rounded-xl text-xs font-semibold border inline-flex items-center gap-1.5 cursor-pointer"
                   style={{
                     backgroundColor: 'var(--bg-input)',
@@ -396,7 +411,7 @@ export function SalesPage() {
                   }}
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  Print Bill
+                  View / Print Receipt
                 </button>
               </>
             ) : (
@@ -410,6 +425,12 @@ export function SalesPage() {
           </div>
         </div>
       </div>
+
+      <ReceiptModal
+        sale={receiptOpen && lastCompleted ? lastCompleted.sale : null}
+        items={lastCompleted?.items ?? []}
+        onClose={() => setReceiptOpen(false)}
+      />
     </div>
   );
 }

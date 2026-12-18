@@ -8,6 +8,7 @@ import { SalesPage } from './pages/SalesPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ReceiptSettingsPage } from './pages/ReceiptSettingsPage';
 
 export function AppContent() {
   const { gateState } = useStore();
@@ -24,6 +25,7 @@ export function AppContent() {
         <Route path="/sales" element={<SalesPage />} />
         <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/reports" element={<ReportsPage />} />
+        <Route path="/receipt-settings" element={<ReceiptSettingsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

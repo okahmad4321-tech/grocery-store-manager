@@ -18,6 +18,12 @@ import type {
 import { defaultRepository } from '../repositories/IndexedDBRepository';
 import type { StorageRepository } from '../repositories/StorageRepository';
 import { StoreService } from '../services/StoreService';
+import {
+  DEFAULT_RECEIPT_SETTINGS,
+  normalizeReceiptSettings,
+  serializeReceiptSettings,
+  type ReceiptSettings,
+} from '../domain/receipt';
 
 export type AppGateState = 'initializing' | 'error' | 'setup' | 'locked' | 'unlocked';
 
@@ -32,6 +38,7 @@ interface StoreContextValue {
   saleItems: SaleItemRecord[];
   stockMovements: StockMovementRecord[];
   settings: WorkspaceSettings;
+  receiptSettings: ReceiptSettings;
   globalSearch: string;
   setGlobalSearch: (value: string) => void;
   imageUrls: Record<string, string>;
@@ -61,6 +68,7 @@ interface StoreContextValue {
 
   checkout: (input: CheckoutInput) => Promise<CheckoutResult>;
   updateSetting: (key: keyof WorkspaceSettings, value: string | number | boolean) => Promise<void>;
+  updateReceiptSettings: (next: ReceiptSettings) => Promise<void>;
   toggleTheme: () => Promise<void>;
 
   // Backup, restore, quota, reset
@@ -104,6 +112,7 @@ export function StoreProvider({
   const [saleItems, setSaleItems] = useState<SaleItemRecord[]>([]);
   const [stockMovements, setStockMovements] = useState<StockMovementRecord[]>([]);
   const [settings, setSettings] = useState<WorkspaceSettings>(DEFAULT_SETTINGS);
+  const [receiptSettings, setReceiptSettings] = useState<ReceiptSettings>(DEFAULT_RECEIPT_SETTINGS);
   const [globalSearch, setGlobalSearch] = useState('');
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
 
@@ -140,6 +149,7 @@ export function StoreProvider({
       setSaleItems(snapshot.saleItems);
       setStockMovements(snapshot.stockMovements);
       setSettings(snapshot.settings);
+      setReceiptSettings(snapshot.receiptSettings);
 
       // Preload product image object URLs for smooth table & POS rendering
       const activeImageIds = new Set(
@@ -340,6 +350,16 @@ export function StoreProvider({
     await loadSnapshotForWorkspace(ws);
   };
 
+  const updateReceiptSettings = async (next: ReceiptSettings) => {
+    const ws = requireWorkspace();
+    const normalized = normalizeReceiptSettings(next);
+    await service.setSetting(ws.id, 'receiptSettings', serializeReceiptSettings(normalized));
+    if (normalized.storeName.trim() && normalized.storeName.trim() !== settings.storeName) {
+      await service.setSetting(ws.id, 'storeName', normalized.storeName.trim());
+    }
+    await loadSnapshotForWorkspace(ws);
+  };
+
   const toggleTheme = async () => {
     const nextTheme = settings.theme === 'light' ? 'dark' : 'light';
     if (!workspace) {
@@ -380,6 +400,7 @@ export function StoreProvider({
     setSaleItems([]);
     setStockMovements([]);
     setSettings(DEFAULT_SETTINGS);
+    setReceiptSettings(DEFAULT_RECEIPT_SETTINGS);
     setGateState('setup');
   }, [clearImageCache]);
 
@@ -411,6 +432,7 @@ export function StoreProvider({
         saleItems,
         stockMovements,
         settings,
+        receiptSettings,
         globalSearch,
         setGlobalSearch,
         imageUrls,
@@ -427,6 +449,7 @@ export function StoreProvider({
         deleteProduct,
         checkout,
         updateSetting,
+        updateReceiptSettings,
         toggleTheme,
         exportBackup,
         validateAndParseBackup,

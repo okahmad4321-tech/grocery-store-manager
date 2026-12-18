@@ -1,12 +1,23 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Download, FileText, Printer } from 'lucide-react';
+import { AlertTriangle, Download, FileText, Printer, ReceiptText } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatMoney, minorToMajorInput } from '../domain/money';
 import { isLowStock } from '../services/analytics';
+import { ReceiptModal } from '../components/ReceiptModal';
 
 export function ReportsPage() {
   const { sales, saleItems, products, settings } = useStore();
   const [expandedSaleId, setExpandedSaleId] = useState<string | null>(null);
+  const [receiptSaleId, setReceiptSaleId] = useState<string | null>(null);
+
+  const receiptSale = useMemo(
+    () => sales.find((sale) => sale.id === receiptSaleId) ?? null,
+    [sales, receiptSaleId]
+  );
+  const receiptItems = useMemo(
+    () => (receiptSale ? saleItems.filter((item) => item.saleId === receiptSale.id) : []),
+    [receiptSale, saleItems]
+  );
 
   const itemsBySaleId = useMemo(() => {
     const map = new Map<string, typeof saleItems>();
@@ -161,6 +172,19 @@ export function ReportsPage() {
                       </div>
                       <button
                         type="button"
+                        onClick={() => setReceiptSaleId(sale.id)}
+                        aria-label={`View receipt ${sale.receiptNumber}`}
+                        className="btn-interactive no-print px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer inline-flex items-center gap-1.5"
+                        style={{
+                          backgroundColor: 'var(--bg-card)',
+                          borderColor: 'var(--border-subtle)',
+                        }}
+                      >
+                        <ReceiptText className="w-3.5 h-3.5 text-indigo-500" />
+                        Receipt
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => setExpandedSaleId(expanded ? null : sale.id)}
                         className="btn-interactive no-print px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer"
                         style={{
@@ -196,6 +220,12 @@ export function ReportsPage() {
           </div>
         )}
       </div>
+
+      <ReceiptModal
+        sale={receiptSale}
+        items={receiptItems}
+        onClose={() => setReceiptSaleId(null)}
+      />
     </div>
   );
 }

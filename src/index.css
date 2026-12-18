@@ -118,6 +118,608 @@ a:focus-visible {
     transition: none;
     transform: none;
   }
+
+  .dash-enter,
+  .dash-shortcut,
+  .dash-shortcut::after,
+  .dash-shortcut .shortcut-icon,
+  .dash-shortcut .shortcut-arrow,
+  .kpi-ring-progress,
+  .receipt-modal-shell,
+  .receipt-modal-overlay > .absolute {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .dash-shortcut:hover,
+  .dash-shortcut:active {
+    transform: none;
+  }
+
+  .chart-line-anim {
+    animation: none !important;
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .chart-area-anim,
+  .chart-point-anim {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Dashboard animations
+--------------------------------------------------------------------------- */
+@keyframes dashEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dash-enter {
+  animation: dashEntrance 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.dash-shortcut {
+  position: relative;
+  overflow: hidden;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease,
+    border-color 240ms ease;
+  will-change: transform;
+}
+
+.dash-shortcut::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(135deg, var(--shortcut-soft, rgba(102, 72, 246, 0.14)) 0%, transparent 58%);
+  transition: opacity 240ms ease;
+}
+
+.dash-shortcut:hover {
+  transform: translateY(-5px) scale(1.012);
+  box-shadow: 0 22px 42px -18px rgba(24, 34, 84, 0.34);
+  border-color: var(--shortcut-accent, #6648f6);
+}
+
+.dash-shortcut:hover::after {
+  opacity: 1;
+}
+
+.dash-shortcut:active {
+  transform: translateY(-1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
+.dash-shortcut > * {
+  position: relative;
+  z-index: 1;
+}
+
+.dash-shortcut .shortcut-icon {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dash-shortcut:hover .shortcut-icon {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+.dash-shortcut .shortcut-arrow {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dash-shortcut:hover .shortcut-arrow {
+  transform: translateX(4px);
+}
+
+.kpi-ring-progress {
+  transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes chartLineDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-line-anim {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: chartLineDraw 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes chartAreaFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.chart-area-anim {
+  opacity: 0;
+  animation: chartAreaFade 700ms ease 160ms forwards;
+}
+
+@keyframes chartPointPop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.chart-point-anim {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chartPointPop 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes receiptOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes receiptShellIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.receipt-modal-overlay > .absolute {
+  animation: receiptOverlayIn 200ms ease both;
+}
+
+.receipt-modal-shell {
+  animation: receiptShellIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------------------------------------------------------------------------
+   Customer receipt (navy / white reference design, em-scaled per paper format)
+--------------------------------------------------------------------------- */
+.receipt-view {
+  --rv-navy: #0f2357;
+  --rv-blue: #1c56a8;
+  --rv-soft: #d6e6fb;
+  --rv-line: #d3ddf0;
+  position: relative;
+  width: 380px;
+  max-width: 100%;
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--rv-navy);
+  background: #ffffff;
+  border: 2px solid var(--rv-navy);
+  border-radius: 1.5em;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -22px rgba(15, 35, 87, 0.45);
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  text-align: left;
+}
+
+.receipt-view.receipt-format-80mm {
+  width: 302px;
+  font-size: 10.4px;
+}
+
+.receipt-view.receipt-format-58mm {
+  width: 219px;
+  font-size: 7.5px;
+}
+
+.receipt-view.receipt-format-standard {
+  width: 500px;
+  font-size: 17px;
+}
+
+.receipt-inner {
+  position: relative;
+  z-index: 1;
+  padding: 1.4em 1.35em 1.1em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+
+.receipt-header {
+  display: flex;
+  align-items: center;
+  gap: 0.95em;
+}
+
+.receipt-brand-mark {
+  width: 4.5em;
+  height: 4.7em;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 0.12em solid var(--rv-navy);
+  padding-right: 0.95em;
+}
+
+.receipt-cart,
+.receipt-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.receipt-title-block {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.receipt-title {
+  margin: 0;
+  font-size: 2.8em;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+  line-height: 1;
+  color: var(--rv-navy);
+  text-transform: uppercase;
+}
+
+.receipt-tagline-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 0.35em;
+}
+
+.receipt-tagline-line {
+  flex: 1;
+  height: 0.11em;
+  background: var(--rv-navy);
+  border-radius: 1em;
+}
+
+.receipt-tagline {
+  font-size: 0.95em;
+  font-style: italic;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--rv-navy);
+}
+
+.receipt-storename {
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.12em;
+  color: var(--rv-navy);
+  margin-top: -0.3em;
+  letter-spacing: 0.01em;
+}
+
+.receipt-info-box {
+  background: var(--rv-soft);
+  border-radius: 0.9em;
+  padding: 0.75em 0.95em;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1em;
+  row-gap: 0.65em;
+}
+
+.receipt-info-box.receipt-info-single {
+  grid-template-columns: 1fr;
+}
+
+.receipt-info-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45em;
+  min-width: 0;
+}
+
+.receipt-info-icon {
+  width: 1.35em;
+  height: 1.35em;
+  flex-shrink: 0;
+  margin-top: 0.1em;
+  color: var(--rv-navy);
+  stroke-width: 2.4;
+}
+
+.receipt-info-text {
+  min-width: 0;
+}
+
+.receipt-info-label {
+  font-size: 0.86em;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--rv-navy);
+}
+
+.receipt-info-value {
+  font-size: 0.82em;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--rv-navy);
+  overflow-wrap: anywhere;
+}
+
+.receipt-dotted-divider {
+  width: 100%;
+  border-top: 0.16em dotted var(--rv-navy);
+  opacity: 0.85;
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.receipt-table-head th {
+  background: var(--rv-navy);
+  color: #ffffff;
+  font-size: 0.95em;
+  font-weight: 800;
+  padding: 0.42em 0.3em;
+}
+
+.receipt-table-head th.receipt-col-index {
+  border-radius: 0.55em 0 0 0.55em;
+  text-align: center;
+  width: 11%;
+}
+
+.receipt-table-head th.receipt-col-desc {
+  text-align: center;
+  width: 61%;
+}
+
+.receipt-table-head th.receipt-col-price {
+  border-radius: 0 0.55em 0.55em 0;
+  text-align: center;
+  width: 28%;
+}
+
+.receipt-table td {
+  padding: 0.34em 0.3em;
+  font-size: 0.86em;
+  color: var(--rv-navy);
+  border-bottom: 0.1em solid var(--rv-line);
+  vertical-align: top;
+}
+
+.receipt-row .receipt-col-index {
+  text-align: center;
+  font-weight: 600;
+}
+
+.receipt-row .receipt-col-desc {
+  padding-left: 0.5em;
+}
+
+.receipt-row .receipt-col-price {
+  text-align: right;
+  font-weight: 600;
+  padding-right: 0.6em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-item-name {
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.receipt-item-meta {
+  font-size: 0.82em;
+  opacity: 0.7;
+  margin-top: 0.1em;
+}
+
+.receipt-totals {
+  background: var(--rv-soft);
+  border-radius: 0.9em;
+  padding: 0.62em 0.9em 0.72em;
+}
+
+.receipt-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.12em 0;
+  font-size: 0.95em;
+  font-weight: 800;
+  color: var(--rv-navy);
+}
+
+.receipt-total-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.receipt-total-icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  stroke-width: 2.4;
+}
+
+.receipt-total-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.receipt-total-note {
+  font-size: 0.7em;
+  font-weight: 500;
+  opacity: 0.75;
+  margin: 0.15em 0 0 1.65em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.receipt-total-divider {
+  height: 0.1em;
+  background: var(--rv-navy);
+  opacity: 0.75;
+  margin: 0.45em 0 0.4em;
+}
+
+.receipt-grand-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+
+.receipt-grand-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.55em;
+  font-weight: 800;
+}
+
+.receipt-grand-pill {
+  background: var(--rv-navy);
+  color: #ffffff;
+  font-size: 1.45em;
+  font-weight: 800;
+  border-radius: 0.38em;
+  padding: 0.08em 0.55em;
+  min-width: 38%;
+  text-align: center;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-footer {
+  text-align: center;
+  padding-bottom: 0.2em;
+}
+
+.receipt-thanks-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.receipt-thanks-line {
+  flex: 1;
+  height: 0.1em;
+  background: var(--rv-navy);
+  border-radius: 1em;
+}
+
+.receipt-thanks {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.7em;
+  color: var(--rv-navy);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.receipt-thanks-sub {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.98em;
+  font-weight: 600;
+  color: var(--rv-navy);
+  margin-top: 0.1em;
+}
+
+.receipt-barcode-wrap {
+  margin-top: 0.55em;
+  display: flex;
+  justify-content: center;
+}
+
+.receipt-barcode {
+  width: 72%;
+  height: 3.1em;
+  display: block;
+}
+
+.receipt-wave {
+  display: block;
+  width: 100%;
+  height: 2.4em;
+  margin-top: -0.4em;
+  position: relative;
+  z-index: 0;
+}
+
+/* Print-only receipt portal rendered under <body> while the receipt modal is open.
+   On screen it is laid out off-screen (not display:none) so the modal can measure
+   its height and generate a tight `@page` height for 58mm / 80mm thermal rolls. */
+.receipt-print-portal {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 54mm;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.receipt-print-portal.receipt-portal-80mm {
+  width: 74mm;
+}
+
+.receipt-print-portal.receipt-portal-standard {
+  width: 190mm;
+}
+
+.receipt-print-portal .receipt-view {
+  width: 100% !important;
+  max-width: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+.receipt-print-portal .receipt-view.receipt-format-58mm {
+  font-size: 7.2px !important;
+}
+
+.receipt-print-portal .receipt-view.receipt-format-80mm {
+  font-size: 9.9px !important;
+}
+
+.receipt-print-portal .receipt-view.receipt-format-standard {
+  width: 130mm !important;
+  margin: 0 auto !important;
+  font-size: 15px !important;
 }
 
 @media print {
@@ -126,5 +728,31 @@ a:focus-visible {
   }
   body {
     background: #ffffff !important;
+  }
+
+  body.receipt-open #root {
+    display: none !important;
+  }
+
+  body.receipt-open {
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body.receipt-open .receipt-print-portal {
+    display: block !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .receipt-print-portal .receipt-view {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

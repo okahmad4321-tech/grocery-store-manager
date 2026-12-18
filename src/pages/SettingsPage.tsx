@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   CheckCircle2,
@@ -7,6 +8,7 @@ import {
   HardDrive,
   Lock,
   Plus,
+  ReceiptText,
   Settings as SettingsIcon,
   Shield,
   Trash2,
@@ -231,15 +233,24 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={lockWorkspace}
-          className="btn-interactive px-4 py-2.5 rounded-xl text-xs font-semibold border flex items-center gap-2 self-start sm:self-auto cursor-pointer"
-          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}
-        >
-          <Lock className="w-4 h-4 text-indigo-500" />
-          Lock Workspace ({workspace?.username})
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <Link
+            to="/receipt-settings"
+            className="btn-interactive px-4 py-2.5 rounded-xl text-xs font-semibold text-white nav-pill-active flex items-center gap-2"
+          >
+            <ReceiptText className="w-4 h-4" />
+            Configure Receipt
+          </Link>
+          <button
+            type="button"
+            onClick={lockWorkspace}
+            className="btn-interactive px-4 py-2.5 rounded-xl text-xs font-semibold border flex items-center gap-2 cursor-pointer"
+            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}
+          >
+            <Lock className="w-4 h-4 text-indigo-500" />
+            Lock Workspace ({workspace?.username})
+          </button>
+        </div>
       </div>
 
       {feedback && (
